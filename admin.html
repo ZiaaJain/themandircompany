@@ -3,319 +3,912 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Mandir Company - Accounts Admin</title>
-
-  <!-- Google Fonts: Elegant Playfair Display & Modern Plus Jakarta Sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+  <title>Admin Order Management | The Mandir Company</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+  <link href="styles.css" rel="stylesheet">
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-
     body {
       background-color: #fff6ea;
       margin: 0;
-      padding: 30px 20px;
-      color: #444;
+      padding: 0;
     }
-
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
+    .page-content {
+      background-color: #fff6ea;
+      min-height: calc(100vh - 120px);
+      padding: 40px 0;
     }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 25px;
-    }
-
-    h1 {
-      font-family: 'Playfair Display', serif;
+    h1, h2, h3, h4, h5, h6, p, label {
       color: #c4a092;
-      font-size: 32px;
-      margin: 0;
-      letter-spacing: -0.5px;
     }
-
-    .refresh-btn {
-      padding: 10px 20px;
-      background: #c4a092;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 14px;
-      transition: all 0.2s ease;
-      box-shadow: 0 2px 8px rgba(196, 160, 146, 0.3);
-    }
-
-    .refresh-btn:hover {
-      background: #b08b7d;
-      transform: translateY(-1px);
-    }
-
-    .stats-container {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-      margin-bottom: 25px;
-    }
-
-    .card {
-      background: white;
-      padding: 22px 20px;
-      border-radius: 14px;
-      border: 1px solid rgba(196, 160, 146, 0.2);
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-      text-align: center;
-    }
-
-    .card h3 {
-      margin: 0 0 8px 0;
-      color: #888;
-      font-size: 12px;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-
-    .card .value {
-      font-family: 'Playfair Display', serif;
-      font-size: 28px;
-      font-weight: 700;
-      color: #333;
-    }
-
-    .table-container {
-      background: white;
-      border-radius: 16px;
+    .order-card {
+      background: #ffffff;
+      border-radius: 12px;
       padding: 25px;
-      border: 1px solid rgba(196, 160, 146, 0.2);
-      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
-      overflow-x: auto;
-    }
-
-    .controls {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
       margin-bottom: 20px;
     }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 12px 16px;
-      border: 1px solid #e2d7d0;
-      border-radius: 10px;
-      font-size: 14px;
+    .btn-refresh {
+      background-color: #c4a092;
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+    }
+    .btn-refresh:hover {
+      background-color: #b08b7d;
+      color: #ffffff;
+    }
+    .table-orders {
+      vertical-align: middle;
+    }
+    .table-orders th {
+      color: #c4a092;
       background-color: #fffaf3;
-      outline: none;
-      transition: border 0.2s;
+      white-space: nowrap;
     }
 
-    input[type="text"]:focus {
+    /* =====================================================
+       NEW: PASSWORD SCREEN, TABS AND PRODUCT MANAGER
+       (uses the same colours as the rest of the admin page)
+    ===================================================== */
+    #login-gate {
+      position: fixed;
+      inset: 0;
+      background-color: #fff6ea;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 35px 30px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+    .login-card input {
+      border: 1px solid #e5d3cc;
+      border-radius: 8px;
+      padding: 11px 13px;
+      background-color: #fffdfb;
+    }
+    .login-card input:focus {
       border-color: #c4a092;
       box-shadow: 0 0 0 3px rgba(196, 160, 146, 0.15);
     }
-
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      text-align: left;
-      font-size: 14px;
+    .login-error {
+      color: #b02a37;
+      font-size: 0.9rem;
+      min-height: 22px;
+      margin-top: 10px;
     }
 
-    th {
-      background-color: #fffaf3;
+    .admin-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+    .admin-tab {
+      background: #ffffff;
       color: #c4a092;
-      font-weight: 700;
-      padding: 14px 16px;
-      border-bottom: 2px solid #f0e6df;
-      text-transform: uppercase;
-      font-size: 11px;
-      letter-spacing: 0.6px;
-    }
-
-    th:first-child { border-top-left-radius: 8px; }
-    th:last-child { border-top-right-radius: 8px; }
-
-    td {
-      padding: 14px 16px;
-      border-bottom: 1px solid #f7f1eb;
-      color: #555;
-    }
-
-    tr:hover td {
-      background-color: #fffcf8;
-    }
-
-    .badge-margin {
-      background: #eaf6ed;
-      color: #2b7a41;
-      padding: 4px 10px;
-      border-radius: 20px;
+      border: 1px solid #c4a092;
+      border-radius: 8px;
+      padding: 9px 22px;
       font-weight: 600;
-      font-size: 13px;
+    }
+    .admin-tab.active,
+    .admin-tab:hover {
+      background: #c4a092;
+      color: #ffffff;
     }
 
-    .loading {
-      text-align: center;
-      padding: 40px;
-      color: #888;
-      font-style: italic;
+    .form-label {
+      color: #c4a092 !important;
+      font-size: 0.9rem;
+      font-weight: 500 !important;
     }
+    .product-form .form-control {
+      border: 1px solid #e5d3cc;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #6c5248;
+      background-color: #fffdfb;
+    }
+    .product-form .form-control:focus {
+      border-color: #c4a092;
+      box-shadow: 0 0 0 3px rgba(196, 160, 146, 0.12);
+    }
+    .photo-preview {
+      width: 140px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px dashed #c4a092;
+      background: #fffaf3;
+    }
+    .thumb {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #fffaf3;
+    }
+    .flag-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: #fffaf3;
+      border: 1px solid #e0c8bf;
+      color: #a37d6f;
+      margin: 1px 2px 1px 0;
+    }
+    .flag-badge.hidden-flag {
+      background: #fdecea;
+      border-color: #f1b5ae;
+      color: #b02a37;
+    }
+    .form-msg {
+      font-size: 0.92rem;
+      min-height: 22px;
+      color: #a37d6f;
+    }
+    .form-msg.error { color: #b02a37; }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <div class="header">
-      <h1>Accounts & Sales</h1>
-      <button class="refresh-btn" onclick="fetchAccountsData()">🔄 Refresh</button>
+  <!-- =====================================================
+       NEW: PASSWORD SCREEN
+  ===================================================== -->
+  <div id="login-gate">
+    <div class="login-card">
+      <h4 class="fw-bold mb-1">The Mandir Company</h4>
+      <p class="mb-4">Admin login</p>
+      <input
+        type="password"
+        id="login-password"
+        class="form-control mb-3"
+        placeholder="Enter admin password"
+        autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') submitLogin()"
+      >
+      <button id="login-btn" class="btn btn-refresh w-100 py-2" onclick="submitLogin()">
+        Unlock
+      </button>
+      <div id="login-error" class="login-error"></div>
     </div>
+  </div>
 
-    <div class="stats-container">
-      <div class="card">
-        <h3>Total Sales</h3>
-        <div class="value" id="stat-sales">₹0</div>
-      </div>
-      <div class="card">
-        <h3>Total Cost</h3>
-        <div class="value" id="stat-cost">₹0</div>
-      </div>
-      <div class="card">
-        <h3>Gross Margin</h3>
-        <div class="value" id="stat-margin">₹0</div>
-      </div>
-      <div class="card">
-        <h3>Items Sold</h3>
-        <div class="value" id="stat-items">0</div>
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container">
+  <a class="navbar-brand fw-bold" href="index.html">
+    The Mandir Company
+  </a>
+  <span class="navbar-text text-muted fw-bold">
+    Admin Dashboard
+    <a href="#" class="ms-3 small text-decoration-none" style="color:#c4a092;" onclick="logout(); return false;">Log out</a>
+  </span>
+</div>
+  </nav>
+  <!-- MAIN CONTENT -->
+  <div class="page-content">
+<div class="container">
+
+  <!-- NEW: TABS -->
+  <div class="admin-tabs">
+    <button class="admin-tab active" id="tab-orders" onclick="showTab('orders')">📦 Orders</button>
+    <button class="admin-tab" id="tab-products" onclick="showTab('products')">🪔 Products</button>
+  </div>
+
+  <!-- =====================================================
+       ORDERS SECTION (unchanged)
+  ===================================================== -->
+  <div id="section-orders">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold m-0">
+      Customer Orders 📦
+    </h2>
+    <button
+      class="btn btn-refresh px-4 py-2"
+      onclick="fetchOrders()"
+    >
+      🔄 Refresh Orders
+    </button>
+  </div>
+  <!-- SUMMARY CARDS -->
+  <div class="row g-3 mb-4">
+    <!-- TOTAL ORDERS -->
+    <div class="col-md-6">
+      <div class="order-card text-center py-3 h-100">
+        <h6 class="text-muted mb-1">
+          Total Orders
+        </h6>
+        <h3
+          class="fw-bold m-0"
+          id="stat-total"
+        >
+          0
+        </h3>
       </div>
     </div>
-
-    <div class="table-container">
-      <div class="controls">
-        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Search customer, item, or date...">
+    <!-- TOTAL REVENUE -->
+    <div class="col-md-6">
+      <div class="order-card text-center py-3 h-100">
+        <h6 class="text-muted mb-1">
+          Total Revenue
+        </h6>
+        <h3
+          class="fw-bold m-0"
+          id="stat-revenue"
+        >
+          ₹0
+        </h3>
       </div>
-
-      <div id="loading" class="loading">Loading accounts data...</div>
-
-      <table id="accountsTable" style="display:none;">
+    </div>
+  </div>
+  <!-- ORDERS TABLE -->
+  <div class="order-card p-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover table-orders m-0">
         <thead>
           <tr>
-            <th>Qty</th>
-            <th>Name (Item)</th>
-            <th>Cost</th>
-            <th>Selling Price</th>
-            <th>Gross Margin</th>
-            <th>Customer</th>
-            <th>Date</th>
+            <th class="ps-4">
+              Order ID
+            </th>
+            <th>
+              Date & Time
+            </th>
+            <th>
+              Customer
+            </th>
+            <th>
+              Phone
+            </th>
+            <th>
+              Address
+            </th>
+            <th>
+              Items
+            </th>
+            <th>
+              Total
+            </th>
+            <th class="pe-4 text-center">
+              Actions
+            </th>
           </tr>
         </thead>
-        <tbody id="tableBody"></tbody>
+        <tbody id="orders-table-body">
+          <tr>
+            <td
+              colspan="8"
+              class="text-center py-5 text-muted"
+            >
+              Loading orders from Google Sheets...
+            </td>
+          </tr>
+        </tbody>
       </table>
     </div>
   </div>
 
+  </div><!-- /section-orders -->
+
+
+  <!-- =====================================================
+       NEW: PRODUCTS SECTION
+  ===================================================== -->
+  <div id="section-products" style="display:none;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold m-0">Products 🪔</h2>
+      <button class="btn btn-refresh px-4 py-2" onclick="loadAdminProducts()">
+        🔄 Refresh Products
+      </button>
+    </div>
+
+    <!-- ADD / EDIT FORM -->
+    <div class="order-card product-form">
+      <h5 class="fw-bold mb-3" id="form-title">➕ Add a New Product</h5>
+
+      <input type="hidden" id="p-id">
+      <input type="hidden" id="p-existing-img">
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="p-name">Product Name *</label>
+          <input type="text" id="p-name" class="form-control" placeholder="e.g. Brass Ganesha Idol">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="p-price">Price (₹) *</label>
+          <input type="number" id="p-price" class="form-control" min="0" placeholder="e.g. 850">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="p-note">Price note (optional)</label>
+          <input type="text" id="p-note" class="form-control" placeholder="e.g. each">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="p-desc">Description</label>
+          <textarea id="p-desc" class="form-control" rows="3" placeholder="A short description customers will see"></textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="p-photo">Photo *</label>
+          <input type="file" id="p-photo" class="form-control" accept="image/*" onchange="onPhotoChosen(this)">
+          <div class="small mt-1" style="color:#a37d6f;">Photos are automatically resized. A square photo looks best.</div>
+        </div>
+        <div class="col-md-6">
+          <img id="p-preview" class="photo-preview" alt="Photo preview" src="https://via.placeholder.com/140?text=Photo">
+        </div>
+
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="p-bestseller" checked>
+            <label class="form-check-label" for="p-bestseller">Show on the Bestsellers page</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="p-featured">
+            <label class="form-check-label" for="p-featured">Show in "Highlights of our Festive Collection" on the Home page</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="p-visible" checked>
+            <label class="form-check-label" for="p-visible">Visible on the website</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+        <button id="save-btn" class="btn btn-refresh px-4 py-2" onclick="saveProduct()">💾 Save Product</button>
+        <button id="cancel-btn" class="btn btn-outline-secondary px-4 py-2" style="display:none;" onclick="resetForm()">Cancel Editing</button>
+        <span id="form-msg" class="form-msg ms-2"></span>
+      </div>
+    </div>
+
+    <!-- PRODUCT LIST -->
+    <div class="order-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover table-orders m-0">
+          <thead>
+            <tr>
+              <th class="ps-4">Photo</th>
+              <th>Name</th>
+              <th>Price</th>
+              <th>Shown on</th>
+              <th class="pe-4 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-table-body">
+            <tr>
+              <td colspan="5" class="text-center py-5 text-muted">Loading products...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /section-products -->
+
+</div>
+  </div>
+  <!-- FOOTER -->
+  <footer class="text-center py-4 bg-light">
+<p>
+  &copy; 2026 The Mandir Company. All rights reserved.
+</p>
+  </footer>
+
+  <!-- NEW: shared helpers (gives us MC_API_URL, mcEsc, mcFormatPrice) -->
+  <script src="products.js"></script>
+
   <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxeLXbchB9wtYR-zWQENn8pRl7fsibiYgK4cX_QAaNASmCa7xM8AJcBLY9jnVAspxQI/exec";
+    // =====================================================
+    // GOOGLE APPS SCRIPT URL  (orders — unchanged)
+    // =====================================================
+    const GOOGLE_SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbwf6UpZm6YnLIeyAgz8r4j0YEUOcKqEfXySgL8EUpP7UeMGFw4h__JPJnm-j1zomr67tw/exec";
 
-    let rawData = [];
- 
-    // JSONP Loader to bypass CORS issues on GitHub Pages
-    function fetchAccountsData() {
-      document.getElementById('loading').style.display = 'block';
-      document.getElementById('loading').innerText = 'Loading accounts data...';
-      document.getElementById('accountsTable').style.display = 'none';
+    // =====================================================
+    // NEW: LOGIN
+    // =====================================================
+    const PW_KEY = "mc_admin_pw";
+    let appStarted = false;
 
-      // Remove any existing JSONP script tag
-      const existingScript = document.getElementById('jsonp-script');
-      if (existingScript) existingScript.remove();
-
-      // Create new JSONP script request
-      const script = document.createElement('script');
-      script.id = 'jsonp-script';
-      script.src = `${WEB_APP_URL}?callback=handleResponse`;
-      
-      script.onerror = function() {
-        document.getElementById('loading').innerText = 'Failed to load data. Please check your Web App URL.';
-      };
-
-      document.body.appendChild(script);
-    }
-
-    // JSONP Callback Handler
-    function handleResponse(data) {
-      if (Array.isArray(data)) {
-        rawData = data;
-        renderDashboard(rawData);
-      } else {
-        document.getElementById('loading').innerText = 'Error loading data from sheet.';
+    async function adminApi(payload) {
+      payload.password = sessionStorage.getItem(PW_KEY) || "";
+      try {
+        const res = await fetch(MC_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        console.error(err);
+        return { ok: false, error: "Could not reach the server. Check your internet and the Apps Script deployment." };
       }
     }
 
-    function renderDashboard(data) {
-      const tbody = document.getElementById('tableBody');
-      tbody.innerHTML = '';
+    async function submitLogin() {
+      const pw = document.getElementById("login-password").value;
+      const err = document.getElementById("login-error");
+      const btn = document.getElementById("login-btn");
+      if (!pw) { err.innerText = "Please enter the password."; return; }
 
-      let totalSales = 0;
-      let totalCost = 0;
-      let totalMargin = 0;
-      let totalItems = 0;
+      btn.disabled = true;
+      btn.innerText = "Checking...";
+      err.innerText = "";
 
-      data.forEach(row => {
-        // Clean numeric formatting (removes commas, currency symbols)
-        const parseNum = (str) => parseFloat(String(str || '0').replace(/[^0-9.-]+/g, "")) || 0;
+      sessionStorage.setItem(PW_KEY, pw);
+      const result = await adminApi({ action: "verify" });
 
-        const qty = parseNum(row.quantity) || 1;
-        const cost = parseNum(row.cost);
-        const price = parseNum(row.sellingPrice);
-        const margin = parseNum(row.grossMargin) || (price - cost);
+      btn.disabled = false;
+      btn.innerText = "Unlock";
 
-        totalSales += price;
-        totalCost += cost;
-        totalMargin += margin;
-        totalItems += qty;
+      if (result.ok) {
+        unlock();
+      } else {
+        sessionStorage.removeItem(PW_KEY);
+        err.innerText = result.error || "Wrong password.";
+      }
+    }
 
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${row.quantity || 1}</td>
-          <td><strong style="color:#333;">${row.name}</strong></td>
-          <td>₹${cost.toLocaleString('en-IN')}</td>
-          <td>₹${price.toLocaleString('en-IN')}</td>
-          <td><span class="badge-margin">₹${margin.toLocaleString('en-IN')}</span></td>
-          <td>${row.customer}</td>
-          <td>${row.date}</td>
+    function unlock() {
+      document.getElementById("login-gate").style.display = "none";
+      document.getElementById("login-password").value = "";
+      if (!appStarted) {
+        appStarted = true;
+        fetchOrders();
+        loadAdminProducts();
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(PW_KEY);
+      location.reload();
+    }
+
+    // If already logged in during this browser session, skip the password screen
+    document.addEventListener("DOMContentLoaded", async function () {
+      if (sessionStorage.getItem(PW_KEY)) {
+        const result = await adminApi({ action: "verify" });
+        if (result.ok) unlock();
+        else sessionStorage.removeItem(PW_KEY);
+      }
+    });
+
+    // =====================================================
+    // NEW: TABS
+    // =====================================================
+    function showTab(name) {
+      document.getElementById("section-orders").style.display = name === "orders" ? "block" : "none";
+      document.getElementById("section-products").style.display = name === "products" ? "block" : "none";
+      document.getElementById("tab-orders").classList.toggle("active", name === "orders");
+      document.getElementById("tab-products").classList.toggle("active", name === "products");
+    }
+
+    // =====================================================
+    // FETCH ORDERS  (unchanged)
+    // =====================================================
+    async function fetchOrders() {
+      const tableBody =
+        document.getElementById(
+          "orders-table-body"
+        );
+      tableBody.innerHTML = `
+        <tr>
+          <td
+            colspan="8"
+            class="text-center py-5 text-muted"
+          >
+            <div
+              class="spinner-border text-secondary mb-2"
+            ></div>
+            <div>
+              Fetching latest orders...
+            </div>
+          </td>
+        </tr>
+      `;
+      try {
+        const response =
+          await fetch(GOOGLE_SCRIPT_URL);
+        const orders =
+          await response.json();
+        if (
+          !Array.isArray(orders) ||
+          orders.length === 0
+        ) {
+          tableBody.innerHTML = `
+            <tr>
+              <td
+                colspan="8"
+                class="text-center py-5 text-muted"
+              >
+                No orders found yet.
+              </td>
+            </tr>
+          `;
+          updateStats(0, 0);
+          return;
+        }
+        renderTable(orders);
+      } catch (error) {
+        console.error(
+          "Failed to load orders:",
+          error
+        );
+        tableBody.innerHTML = `
+          <tr>
+            <td
+              colspan="8"
+              class="text-center py-4 text-danger"
+            >
+              ⚠️ Unable to fetch orders.
+              <br>
+              Please check the Google Apps Script deployment.
+            </td>
+          </tr>
         `;
-        tbody.appendChild(tr);
-      });
-
-      document.getElementById('stat-sales').innerText = '₹' + totalSales.toLocaleString('en-IN');
-      document.getElementById('stat-cost').innerText = '₹' + totalCost.toLocaleString('en-IN');
-      document.getElementById('stat-margin').innerText = '₹' + totalMargin.toLocaleString('en-IN');
-      document.getElementById('stat-items').innerText = totalItems;
-
-      document.getElementById('loading').style.display = 'none';
-      document.getElementById('accountsTable').style.display = 'table';
+      }
     }
-
-    function filterTable() {
-      const input = document.getElementById('searchInput').value.toLowerCase();
-      const filtered = rawData.filter(item => 
-        (item.name && item.name.toLowerCase().includes(input)) ||
-        (item.customer && item.customer.toLowerCase().includes(input)) ||
-        (item.date && item.date.toLowerCase().includes(input))
+    // =====================================================
+    // CONVERT PRICE TO NUMBER
+    // =====================================================
+    function parsePrice(price) {
+      if (!price) return 0;
+      return (
+        parseInt(
+          String(price)
+            .replace(/[^0-9]/g, "")
+        ) || 0
       );
-      renderDashboard(filtered);
+    }
+    // =====================================================
+    // UPDATE DASHBOARD STATISTICS
+    // =====================================================
+    function updateStats(
+      totalOrders,
+      totalRevenue
+    ) {
+      document.getElementById(
+        "stat-total"
+      ).innerText =
+        totalOrders;
+      document.getElementById(
+        "stat-revenue"
+      ).innerText =
+        "₹" +
+        totalRevenue.toLocaleString(
+          "en-IN"
+        );
+    }
+    // =====================================================
+    // DISPLAY ORDERS
+    // =====================================================
+    function renderTable(orders) {
+      const tableBody =
+        document.getElementById(
+          "orders-table-body"
+        );
+      tableBody.innerHTML = "";
+      let revenueSum = 0;
+      // Show newest orders first
+      [...orders].reverse().forEach(order => {
+        const orderTotal =
+          parsePrice(order.total);
+        revenueSum += orderTotal;
+        // =================================================
+        // WHATSAPP LINK
+        // =================================================
+        const cleanPhone =
+          String(
+            order.phone || ""
+          ).replace(
+            /[^0-9]/g,
+            ""
+          );
+        const whatsappLink =
+          cleanPhone
+            ? `https://wa.me/${
+                cleanPhone.length === 10
+                  ? "91" + cleanPhone
+                  : cleanPhone
+              }?text=Hi%20${encodeURIComponent(
+                order.fullName || ""
+              )},%20thank%20you%20for%20your%20order%20${encodeURIComponent(
+                order.orderId || ""
+              )}%20at%20The%20Mandir%20Company!`
+            : "#";
+        // =================================================
+        // ORDER ROW
+        // =================================================
+        tableBody.innerHTML += `
+          <tr>
+            <td class="ps-4 fw-bold text-dark">
+              ${order.orderId || "#"}
+            </td>
+            <td class="small text-muted">
+              ${order.date || "-"}
+            </td>
+            <td class="fw-bold">
+              ${order.fullName || "-"}
+            </td>
+            <td>
+              <a
+                href="tel:${order.phone || ""}"
+                class="text-decoration-none fw-semibold"
+              >
+                📞 ${order.phone || "-"}
+              </a>
+            </td>
+            <td
+              class="small text-secondary"
+              style="max-width: 200px;"
+            >
+              ${order.address || "-"}
+            </td>
+            <td
+              class="small"
+              style="max-width: 220px;"
+            >
+              ${order.items || "-"}
+            </td>
+            <td class="fw-bold text-success">
+              ${order.total || "₹0"}
+            </td>
+            <!-- ACTIONS -->
+            <td class="pe-4 text-center">
+              <a
+                href="${whatsappLink}"
+                target="_blank"
+                class="btn btn-sm btn-outline-success fw-bold"
+              >
+                💬 WhatsApp
+              </a>
+            </td>
+          </tr>
+        `;
+      });
+      // =================================================
+      // UPDATE STATISTICS
+      // =================================================
+      updateStats(
+        orders.length,
+        revenueSum
+      );
     }
 
-    // Auto load on page start
-    fetchAccountsData();
+    // =====================================================
+    // =====================================================
+    //   NEW: PRODUCT MANAGER
+    // =====================================================
+    // =====================================================
+    let adminProducts = [];
+    let pendingImageData = null;   // new photo (resized) waiting to be uploaded
+
+    function setFormMsg(text, isError) {
+      const el = document.getElementById("form-msg");
+      el.innerText = text || "";
+      el.className = "form-msg ms-2" + (isError ? " error" : "");
+    }
+
+    // ---------- load + show the list ----------
+    async function loadAdminProducts() {
+      const body = document.getElementById("products-table-body");
+      body.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">Loading products...</td></tr>`;
+
+      const result = await adminApi({ action: "listProducts" });
+
+      if (!result.ok) {
+        if (/password/i.test(result.error || "")) { logout(); return; }
+        body.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">⚠️ ${mcEsc(result.error || "Could not load products.")}</td></tr>`;
+        return;
+      }
+
+      adminProducts = result.products || [];
+
+      if (adminProducts.length === 0) {
+        body.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">No products yet. Add your first one above!</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = adminProducts.map(p => `
+        <tr>
+          <td class="ps-4">
+            <img class="thumb" src="${mcEsc(p.img)}" alt=""
+                 onerror="this.onerror=null;this.src='https://via.placeholder.com/52?text=?'">
+          </td>
+          <td class="fw-bold">${mcEsc(p.name)}</td>
+          <td>${mcEsc(mcFormatPrice(p.price, p.priceNote))}</td>
+          <td>
+            ${p.visible ? "" : '<span class="flag-badge hidden-flag">Hidden</span>'}
+            ${p.bestseller ? '<span class="flag-badge">Bestsellers</span>' : ""}
+            ${p.featured ? '<span class="flag-badge">Home highlights</span>' : ""}
+          </td>
+          <td class="pe-4 text-center text-nowrap">
+            <button class="btn btn-sm btn-outline-secondary" onclick="editProduct(${Number(p.id)})">✏️ Edit</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="toggleVisible(${Number(p.id)})">${p.visible ? "🙈 Hide" : "👁️ Show"}</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${Number(p.id)})">🗑️ Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // ---------- photo picking (resizes before upload) ----------
+    function resizeImage(file, maxSize) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function onPhotoChosen(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        pendingImageData = await resizeImage(file, 1000);
+        document.getElementById("p-preview").src = pendingImageData;
+        setFormMsg("");
+      } catch (e) {
+        pendingImageData = null;
+        setFormMsg("That photo could not be read. Please try another one.", true);
+      }
+    }
+
+    // ---------- form helpers ----------
+    function resetForm() {
+      document.getElementById("p-id").value = "";
+      document.getElementById("p-existing-img").value = "";
+      document.getElementById("p-name").value = "";
+      document.getElementById("p-price").value = "";
+      document.getElementById("p-note").value = "";
+      document.getElementById("p-desc").value = "";
+      document.getElementById("p-photo").value = "";
+      document.getElementById("p-bestseller").checked = true;
+      document.getElementById("p-featured").checked = false;
+      document.getElementById("p-visible").checked = true;
+      document.getElementById("p-preview").src = "https://via.placeholder.com/140?text=Photo";
+      document.getElementById("form-title").innerText = "➕ Add a New Product";
+      document.getElementById("cancel-btn").style.display = "none";
+      pendingImageData = null;
+      setFormMsg("");
+    }
+
+    function editProduct(id) {
+      const p = adminProducts.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      resetForm();
+      document.getElementById("p-id").value = p.id;
+      document.getElementById("p-existing-img").value = p.img || "";
+      document.getElementById("p-name").value = p.name;
+      document.getElementById("p-price").value = p.price;
+      document.getElementById("p-note").value = p.priceNote || "";
+      document.getElementById("p-desc").value = p.desc || "";
+      document.getElementById("p-bestseller").checked = !!p.bestseller;
+      document.getElementById("p-featured").checked = !!p.featured;
+      document.getElementById("p-visible").checked = !!p.visible;
+      if (p.img) document.getElementById("p-preview").src = p.img;
+      document.getElementById("form-title").innerText = "✏️ Editing: " + p.name;
+      document.getElementById("cancel-btn").style.display = "inline-block";
+      setFormMsg("Leave the photo as it is to keep the current one.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // After any change: forget this device's saved copy so the site refreshes immediately
+    function clearSiteCache() {
+      try { localStorage.removeItem(MC_CACHE_KEY); } catch (e) {}
+    }
+
+    // ---------- save (add or edit) ----------
+    async function saveProduct() {
+      const id = document.getElementById("p-id").value;
+      const name = document.getElementById("p-name").value.trim();
+      const priceRaw = document.getElementById("p-price").value;
+      const existingImg = document.getElementById("p-existing-img").value;
+
+      if (!name) { setFormMsg("Please enter a product name.", true); return; }
+      if (priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0) {
+        setFormMsg("Please enter a valid price.", true); return;
+      }
+      if (!id && !pendingImageData) { setFormMsg("Please choose a photo.", true); return; }
+
+      const btn = document.getElementById("save-btn");
+      btn.disabled = true;
+      btn.innerText = "Saving...";
+      setFormMsg(pendingImageData ? "Uploading photo and saving, please wait..." : "Saving...");
+
+      const payload = {
+        action: "saveProduct",
+        product: {
+          id: id ? Number(id) : null,
+          name: name,
+          price: Number(priceRaw),
+          priceNote: document.getElementById("p-note").value.trim(),
+          desc: document.getElementById("p-desc").value.trim(),
+          img: existingImg,
+          bestseller: document.getElementById("p-bestseller").checked,
+          featured: document.getElementById("p-featured").checked,
+          visible: document.getElementById("p-visible").checked
+        }
+      };
+      if (pendingImageData) payload.imageData = pendingImageData;
+
+      const result = await adminApi(payload);
+
+      btn.disabled = false;
+      btn.innerText = "💾 Save Product";
+
+      if (result.ok) {
+        clearSiteCache();
+        resetForm();
+        setFormMsg("✅ Saved! It is now live on the website.");
+        loadAdminProducts();
+      } else {
+        if (/password/i.test(result.error || "")) { logout(); return; }
+        setFormMsg("⚠️ " + (result.error || "Could not save."), true);
+      }
+    }
+
+    // ---------- hide / show ----------
+    async function toggleVisible(id) {
+      const p = adminProducts.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      const result = await adminApi({
+        action: "saveProduct",
+        product: Object.assign({}, p, { visible: !p.visible })
+      });
+      if (result.ok) {
+        clearSiteCache();
+        loadAdminProducts();
+      } else {
+        alert(result.error || "Could not update.");
+      }
+    }
+
+    // ---------- delete ----------
+    async function deleteProduct(id) {
+      const p = adminProducts.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      if (!confirm('Delete "' + p.name + '" permanently?\n\n(Tip: use Hide instead if you may want it back.)')) return;
+      const result = await adminApi({ action: "deleteProduct", id: id });
+      if (result.ok) {
+        clearSiteCache();
+        if (document.getElementById("p-id").value == id) resetForm();
+        loadAdminProducts();
+      } else {
+        alert(result.error || "Could not delete.");
+      }
+    }
   </script>
 </body>
 </html>
