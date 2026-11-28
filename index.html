@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -362,66 +361,9 @@
     <h2 class="highlight-heading">Highlights of our Festive Collection</h2>
     <div class="divider"></div>
 
-    <div class="row g-3 g-md-4 mt-2">
-      <!-- Product 1 -->
-      <div class="col-6 col-md-4 col-lg-3">
-        <a href="product.html?id=8" class="product-link text-decoration-none">
-          <div class="product-card">
-            <div class="product-image-wrapper">
-              <img src="https://i.ibb.co/0pFS1Fpg/PHOTO-2025-12-10-15-38-30.jpg" class="product-image" alt="Elephant Akhand Diya">
-            </div>
-            <div class="product-info">
-              <h6 class="product-name">Elephant Akhand Diya</h6>
-              <p class="product-price">₹850</p>
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <!-- Product 2 -->
-      <div class="col-6 col-md-4 col-lg-3">
-        <a href="product.html?id=17" class="product-link text-decoration-none">
-          <div class="product-card">
-            <div class="product-image-wrapper">
-              <img src="https://i.ibb.co/RkXvv9jp/PHOTO-2025-12-02-12-46-20.jpg" class="product-image" alt="Radha Krishna Tilak Set">
-            </div>
-            <div class="product-info">
-              <h6 class="product-name">Radha Krishna Tilak Set</h6>
-              <p class="product-price">₹850</p>
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <!-- Product 3 -->
-      <div class="col-6 col-md-4 col-lg-3">
-        <a href="product.html?id=22" class="product-link text-decoration-none">
-          <div class="product-card">
-            <div class="product-image-wrapper">
-              <img src="images/ganesha_marble_agate.jpeg" class="product-image" alt="Agate Stone & Marble Ganesha Stand">
-            </div>
-            <div class="product-info">
-              <h6 class="product-name">Agate Stone & Marble Ganesha Stand</h6>
-              <p class="product-price">₹350</p>
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <!-- Product 4 -->
-      <div class="col-6 col-md-4 col-lg-3">
-        <a href="product.html?id=41" class="product-link text-decoration-none">
-          <div class="product-card">
-            <div class="product-image-wrapper">
-              <img src="images/german.silver.thali.set" class="product-image" alt="German Silver Thali Set">
-            </div>
-            <div class="product-info">
-              <h6 class="product-name">German Silver Thali Set</h6>
-              <p class="product-price">₹2,500</p>
-            </div>
-          </div>
-        </a>
-      </div>
+    <!-- CHANGED: cards are now filled in automatically from the product list -->
+    <div class="row g-3 g-md-4 mt-2" id="highlights-row">
+      <p class="w-100" style="font-size:14px;">Loading our collection...</p>
     </div>
 
     <div class="text-center mt-4">
@@ -555,5 +497,39 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- NEW: shared product loader + highlights renderer -->
+<script src="products.js"></script>
+<script>
+function renderHighlights(final) {
+  const row = document.getElementById("highlights-row");
+  const featured = productList.filter(p => p.featured);
+
+  if (featured.length === 0) {
+    row.innerHTML = final
+      ? ""
+      : '<p class="w-100" style="font-size:14px;">Loading our collection...</p>';
+    return;
+  }
+
+  row.innerHTML = featured.map(p => `
+    <div class="col-6 col-md-4 col-lg-3">
+      <a href="product.html?id=${mcEsc(p.id)}" class="product-link text-decoration-none">
+        <div class="product-card">
+          <div class="product-image-wrapper">
+            <img src="${mcEsc(p.img)}" class="product-image" alt="${mcEsc(p.name)}">
+          </div>
+          <div class="product-info">
+            <h6 class="product-name">${mcEsc(p.name)}</h6>
+            <p class="product-price">${mcEsc(p.price)}</p>
+          </div>
+        </div>
+      </a>
+    </div>
+  `).join("");
+}
+
+loadProducts(renderHighlights);
+</script>
 </body>
 </html>
