@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -261,22 +260,10 @@
   <p>&copy; 2026 The Mandir Company. All rights reserved.</p>
 </footer>
 
-<script>
-const products = {
-  8:{name:"Elephant Akhand Diya",price:"₹850",img:"images/elephant_akhand_diya.jpeg"},
-  17:{name:"Radha Krishna Tilak Set",price:"₹850",img:"images/radhakrishna_roli_chawal_set.jpeg"},
-  22:{name:"Agate & Marble Ganesha Stand",price:"₹350",img:"images/ganesha_marble_agate.jpeg"},
-  24:{name:"Buddha Diya Base",price:"₹599",img:"images/buddha.jpeg"},
-  35:{name:"Evil Eye Roli Chawal",price:"₹250 each",img:"images/evileye.rolichawal"},
-  36:{name:"Hand Fan",price:"₹250",img:"images/fan"},
-  38:{name:"Om Shubh Labh",price:"₹699",img:"images/omshubhlabh"},
-  39:{name:"Pink Toran",price:"₹3,500",img:"images/pinktoran"},
-  40:{name:"Elegant Lotus Toran",price:"₹2,550",img:"images/elegant.lotus.toran"},
-  41:{name:"German Silver Thali Set",price:"₹2,500",img:"images/german.silver.thali.set"},
-  42:{name:"Temple Design Shubh Labh",price:"₹450",img:"images/temple.design.shubh.labh."},
-  43:{name:"Studded Torans",price:"₹2,550",img:"images/studded.torans"}
-};
+<!-- NEW: shared product loader (replaces the old hard-coded products list) -->
+<script src="products.js"></script>
 
+<script>
 const SHIPPING_FEE = 150;
 
 function parsePrice(priceStr) {
@@ -332,7 +319,9 @@ function removeFromCart(id) {
   displayCart();
 }
 
-function displayCart() {
+// CHANGED: `final` is false only while products are still loading
+// (so we don't flash "Your Cart is Empty" before the products arrive)
+function displayCart(final) {
   const container = document.getElementById("cart-container");
   const emptyWrapper = document.getElementById("empty-cart-wrapper");
   const summarySection = document.getElementById("summary-section");
@@ -344,6 +333,13 @@ function displayCart() {
   let subtotalAmount = 0;
 
   if (itemIds.length === 0) {
+    if (final === false && Object.keys(cartObj).length > 0) {
+      emptyWrapper.style.display = "none";
+      summarySection.style.display = "none";
+      container.innerHTML = '<p class="text-center">Loading your cart...</p>';
+      updateBadge();
+      return;
+    }
     emptyWrapper.style.display = "block";
     summarySection.style.display = "none";
     updateBadge();
@@ -362,27 +358,27 @@ function displayCart() {
 
     const cardHtml = `
       <div class="cart-item-card">
-        <a href="product.html?id=${id}">
-          <img src="${item.img}" alt="${item.name}" class="cart-item-img">
+        <a href="product.html?id=${mcEsc(id)}">
+          <img src="${mcEsc(item.img)}" alt="${mcEsc(item.name)}" class="cart-item-img">
         </a>
         
         <div class="cart-item-details">
-          <a href="product.html?id=${id}" class="text-decoration-none">
-            <h5 class="fw-bold mb-1">${item.name}</h5>
+          <a href="product.html?id=${mcEsc(id)}" class="text-decoration-none">
+            <h5 class="fw-bold mb-1">${mcEsc(item.name)}</h5>
           </a>
-          <p class="fw-bold mb-2">${item.price}</p>
+          <p class="fw-bold mb-2">${mcEsc(item.price)}</p>
           
           <div class="d-flex align-items-center gap-2">
             <span class="me-1 text-muted fs-7">Qty:</span>
-            <button class="qty-btn" onclick="updateQty('${id}', -1)">-</button>
+            <button class="qty-btn" onclick="updateQty('${mcEsc(id)}', -1)">-</button>
             <input type="text" class="qty-input" value="${qty}" readonly>
-            <button class="qty-btn" onclick="updateQty('${id}', 1)">+</button>
+            <button class="qty-btn" onclick="updateQty('${mcEsc(id)}', 1)">+</button>
           </div>
         </div> 
 
         <div class="text-end ms-auto">
           <h5 class="fw-bold mb-2">₹${itemSubtotal.toLocaleString('en-IN')}</h5>
-          <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart('${id}')">
+          <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart('${mcEsc(id)}')">
             Remove 🗑️
           </button>
         </div>
@@ -400,7 +396,10 @@ function displayCart() {
   updateBadge();
 }
 
-document.addEventListener("DOMContentLoaded", displayCart);
+// CHANGED: load the products first, then draw the cart
+document.addEventListener("DOMContentLoaded", function () {
+  loadProducts(displayCart);
+});
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
