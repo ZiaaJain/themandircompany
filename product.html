@@ -544,30 +544,28 @@
   <p>&copy; 2026 The Mandir Company. All rights reserved.</p>
 </footer>
 
-<script>
-const products = {
-  8:{name:"Elephant Akhand Diya",price:"₹850",desc:"Pure German silver elephant akhand diya with antique finish.", img:"images/elephant_akhand_diya.jpeg"},
-  17:{name:"Radha Krishna Tilak Set",price:"₹850",desc:"Peacock feather flute tilak stick with roli chawal chopra.", img:"images/radhakrishna_roli_chawal_set.jpeg"},
-  22:{name:"Agate & Marble Ganesha Stand",price:"₹350",desc:"Ganesha figurines on agate stone and marble base.", img:"images/ganesha_marble_agate.jpeg"},
-  24:{name:"Buddha Diya Base",price:"₹599",desc:"Polyresin Buddha with marble diya base.", img:"images/buddha.jpeg"},
-  35:{name:"Evil Eye Roli Chawal",price:"₹250 each",desc:"Evil eye themed Roli Chawal container set for traditional rituals.", img:"images/evileye.rolichawal"},
-  36:{name:"Hand Fan",price:"₹250",desc:"Decorative traditional hand fan (Pankha) for deity service.", img:"images/fan"},
-  38:{name:"Om Shubh Labh",price:"₹699",desc:"Auspicious Om and Shubh Labh door hanging / altar decor.", img:"images/omshubhlabh"},
-  39:{name:"Pink Toran",price:"₹3,500",desc:"Handmade pink entrance toran for a welcoming, blessed vibe.", img:"images/pinktoran"},
-  40:{name:"Elegant Lotus Toran",price:"₹2,550",desc:"Exquisitely crafted lotus-themed door hanging.", img:"images/elegant.lotus.toran"},
-  41:{name:"German Silver Thali Set",price:"₹2,500",desc:"Complete German silver pooja thali set.", img:"images/german.silver.thali.set"},
-  42:{name:"Temple Design Shubh Labh",price:"₹450",desc:"Traditional temple-inspired Shubh Labh wall hanging.", img:"images/temple.design.shubh.labh."},
-  43:{name:"Studded Torans",price:"₹2,550",desc:"Decorated door toran embellished with stone work.", img:"images/studded.torans"}
-};
+<!-- NEW: shared product loader (replaces the old hard-coded products list) -->
+<script src="products.js"></script>
 
+<script>
 const params = new URLSearchParams(window.location.search);
 const id = params.get("id");
 
-if (products[id]) {
-  document.getElementById("product-name").innerText = products[id].name;
-  document.getElementById("product-price").innerText = products[id].price;
-  document.getElementById("product-description").innerText = products[id].desc;
-  document.getElementById("product-image").src = products[id].img;
+// CHANGED: fills in the product details once the product list is available
+function showProduct(final) {
+  if (products[id]) {
+    document.getElementById("product-name").innerText = products[id].name;
+    document.getElementById("product-price").innerText = products[id].price;
+    document.getElementById("product-description").innerText = products[id].desc;
+    document.getElementById("product-image").src = products[id].img;
+    document.title = products[id].name + " | The Mandir Company";
+  } else if (final) {
+    document.getElementById("product-name").innerText = "Product not found";
+    document.getElementById("product-price").innerText = "";
+    document.getElementById("product-description").innerText = "This product is no longer available.";
+  } else {
+    document.getElementById("product-name").innerText = "Loading...";
+  }
 }
 
 function getCart() {
@@ -668,13 +666,16 @@ function toggleWishlist() {
   localStorage.setItem("wishlist", JSON.stringify(wishlist));
 }
 
-(function init() {
+function init(final) {
+  showProduct(final);
   let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
   if (wishlist.map(String).includes(String(id))) {
     document.getElementById("wishlist-btn").innerText = "❤️ Remove from Wishlist";
   }
   renderCartUI();
-})();
+}
+
+loadProducts(init);
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
