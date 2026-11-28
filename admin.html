@@ -8,6 +8,9 @@
     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     rel="stylesheet"
   >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="styles.css" rel="stylesheet">
   <style>
     body {
@@ -53,9 +56,6 @@
        NEW: PASSWORD SCREEN, TABS AND PRODUCT MANAGER
        (uses the same colours as the rest of the admin page)
     ===================================================== */
-   <script>    const GOOGLE_SCRIPT_URL =
-      "https://script.google.com/macros/s/AKfycbwf6UpZm6YnLIeyAgz8r4j0YEUOcKqEfXySgL8EUpP7UeMGFw4h__JPJnm-j1zomr67tw/exec"; </script>
-    
     #login-gate {
       position: fixed;
       inset: 0;
@@ -65,31 +65,92 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow-y: auto;
+      font-family: 'Plus Jakarta Sans', Arial, sans-serif;
     }
     .login-card {
       background: #ffffff;
-      border-radius: 14px;
-      padding: 35px 30px;
+      border-radius: 16px;
+      padding: 40px 32px 30px;
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       text-align: center;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 8px 30px rgba(196, 160, 146, 0.15);
+      border: 1px solid rgba(196, 160, 146, 0.18);
     }
-    .login-card input {
+    .login-logo {
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+      border-radius: 50%;
+      margin-bottom: 14px;
+    }
+    .login-card h4 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.6rem;
+      color: #c4a092;
+      margin: 0 0 4px;
+    }
+    .login-sub {
+      font-size: 0.8rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #c4a092;
+      opacity: 0.8;
+      margin: 0 0 26px;
+    }
+    .login-hint {
+      font-size: 0.9rem;
+      color: #a37d6f !important;
+      margin: -14px 0 22px;
+      line-height: 1.5;
+    }
+    .login-field {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .login-field input {
+      width: 100%;
       border: 1px solid #e5d3cc;
-      border-radius: 8px;
-      padding: 11px 13px;
+      border-radius: 10px;
+      padding: 13px 48px 13px 15px;
       background-color: #fffdfb;
+      color: #6c5248;
+      font-size: 1rem;
+      outline: none;
+      text-align: left;
     }
-    .login-card input:focus {
+    .login-field input:focus {
       border-color: #c4a092;
       box-shadow: 0 0 0 3px rgba(196, 160, 146, 0.15);
+    }
+    .login-eye {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 1.15rem;
+      padding: 8px 10px;
+      cursor: pointer;
+      opacity: 0.7;
+    }
+    .login-card .btn-refresh {
+      border-radius: 10px;
+      font-size: 1rem;
     }
     .login-error {
       color: #b02a37;
       font-size: 0.9rem;
       min-height: 22px;
-      margin-top: 10px;
+      margin-top: 12px;
+    }
+    .login-note {
+      font-size: 0.78rem;
+      color: #b9a6a0 !important;
+      margin: 14px 0 0;
     }
 
     .admin-tabs {
@@ -164,31 +225,90 @@
       color: #a37d6f;
     }
     .form-msg.error { color: #b02a37; }
+
+    /* ---------- ACCOUNTS TAB ---------- */
+    .acc-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .acc-card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(196, 160, 146, 0.2);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      text-align: center;
+    }
+    .acc-card h6 {
+      margin: 0 0 8px;
+      color: #888;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .acc-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #333;
+    }
+    .acc-search {
+      border: 1px solid #e2d7d0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      background-color: #fffaf3;
+      margin-bottom: 18px;
+    }
+    .acc-search:focus {
+      border-color: #c4a092;
+      box-shadow: 0 0 0 3px rgba(196, 160, 146, 0.15);
+    }
+    .badge-margin {
+      background: #eaf6ed;
+      color: #2b7a41;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
 
   <!-- =====================================================
-       NEW: PASSWORD SCREEN
+       PASSWORD SCREEN (covers the whole admin area)
   ===================================================== -->
   <div id="login-gate">
     <div class="login-card">
-      <h4 class="fw-bold mb-1">The Mandir Company</h4>
-      <p class="mb-4">Admin login</p>
-      <input
-        type="password"
-        id="login-password"
-        class="form-control mb-3"
-        placeholder="Enter admin password"
-        autocomplete="current-password"
-        onkeydown="if(event.key==='Enter') submitLogin()"
-      >
+      <img src="images/The Mandir Company.jpeg" class="login-logo" alt="" onerror="this.style.display='none'">
+      <h4>The Mandir Company</h4>
+      <p class="login-sub">Admin Dashboard</p>
+      <p class="login-hint">Enter your password to view orders, products and accounts.</p>
+
+      <div class="login-field">
+        <input
+          type="password"
+          id="login-password"
+          placeholder="Enter admin password"
+          autocomplete="current-password"
+          onkeydown="if(event.key==='Enter') submitLogin()"
+        >
+        <button type="button" class="login-eye" onclick="togglePw()" aria-label="Show or hide password">👁️</button>
+      </div>
+
       <button id="login-btn" class="btn btn-refresh w-100 py-2" onclick="submitLogin()">
-        Unlock
+        🔒 Unlock Dashboard
       </button>
       <div id="login-error" class="login-error"></div>
+      <p class="login-note">🔒 Orders, products and accounts are private.</p>
     </div>
   </div>
+
+  <!-- EVERYTHING BELOW STAYS HIDDEN UNTIL THE PASSWORD IS CORRECT -->
+  <div id="app-shell" style="display:none;">
 
   <!-- NAVBAR -->
   <nav class="navbar navbar-expand-lg navbar-light bg-light">
@@ -210,6 +330,7 @@
   <div class="admin-tabs">
     <button class="admin-tab active" id="tab-orders" onclick="showTab('orders')">📦 Orders</button>
     <button class="admin-tab" id="tab-products" onclick="showTab('products')">🪔 Products</button>
+    <button class="admin-tab" id="tab-accounts" onclick="showTab('accounts')">💰 Accounts</button>
   </div>
 
   <!-- =====================================================
@@ -402,6 +523,49 @@
 
   </div><!-- /section-products -->
 
+
+  <!-- =====================================================
+       NEW: ACCOUNTS SECTION (moved here from the public accounts page)
+  ===================================================== -->
+  <div id="section-accounts" style="display:none;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold m-0">Accounts &amp; Sales 💰</h2>
+      <button class="btn btn-refresh px-4 py-2" onclick="fetchAccountsData()">🔄 Refresh</button>
+    </div>
+
+    <div class="acc-stats">
+      <div class="acc-card"><h6>Total Sales</h6><div class="acc-value" id="stat-sales">₹0</div></div>
+      <div class="acc-card"><h6>Total Cost</h6><div class="acc-value" id="stat-cost">₹0</div></div>
+      <div class="acc-card"><h6>Gross Margin</h6><div class="acc-value" id="stat-margin">₹0</div></div>
+      <div class="acc-card"><h6>Items Sold</h6><div class="acc-value" id="stat-items">0</div></div>
+    </div>
+
+    <div class="order-card">
+      <input type="text" id="accSearch" class="form-control acc-search" onkeyup="filterAccounts()" placeholder="Search customer, item, or date...">
+
+      <div id="acc-loading" class="text-center text-muted py-4" style="font-style:italic;">Loading accounts data...</div>
+
+      <div class="table-responsive">
+        <table id="accountsTable" class="table table-hover table-orders m-0" style="display:none;">
+          <thead>
+            <tr>
+              <th>Qty</th>
+              <th>Name (Item)</th>
+              <th>Cost</th>
+              <th>Selling Price</th>
+              <th>Gross Margin</th>
+              <th>Customer</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="accountsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /section-accounts -->
+
 </div>
   </div>
   <!-- FOOTER -->
@@ -410,6 +574,8 @@
   &copy; 2026 The Mandir Company. All rights reserved.
 </p>
   </footer>
+
+  </div><!-- /app-shell -->
 
   <!-- NEW: shared helpers (gives us MC_API_URL, mcEsc, mcFormatPrice) -->
   <script src="products.js"></script>
@@ -435,7 +601,12 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        return await res.json();
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          return { ok: false, error: "The server replied, but not in the right way. The Apps Script is probably not updated: re-deploy it as a NEW VERSION and set access to 'Anyone'." };
+        }
       } catch (err) {
         console.error(err);
         return { ok: false, error: "Could not reach the server. Check your internet and the Apps Script deployment." };
@@ -452,11 +623,11 @@
       btn.innerText = "Checking...";
       err.innerText = "";
 
-      sessionStorage.setItem(PW_KEY, pw);
+      sessionStorage.setItem(PW_KEY, pw.trim());
       const result = await adminApi({ action: "verify" });
 
       btn.disabled = false;
-      btn.innerText = "Unlock";
+      btn.innerText = "🔒 Unlock Dashboard";
 
       if (result.ok) {
         unlock();
@@ -468,11 +639,15 @@
 
     function unlock() {
       document.getElementById("login-gate").style.display = "none";
+      document.getElementById("app-shell").style.display = "block";
       document.getElementById("login-password").value = "";
       if (!appStarted) {
         appStarted = true;
         fetchOrders();
         loadAdminProducts();
+        fetchAccountsData();
+        const wanted = location.hash.replace("#", "");
+        if (["orders", "products", "accounts"].indexOf(wanted) !== -1) showTab(wanted);
       }
     }
 
@@ -494,10 +669,19 @@
     // NEW: TABS
     // =====================================================
     function showTab(name) {
-      document.getElementById("section-orders").style.display = name === "orders" ? "block" : "none";
-      document.getElementById("section-products").style.display = name === "products" ? "block" : "none";
-      document.getElementById("tab-orders").classList.toggle("active", name === "orders");
-      document.getElementById("tab-products").classList.toggle("active", name === "products");
+      ["orders", "products", "accounts"].forEach(function (t) {
+        document.getElementById("section-" + t).style.display = t === name ? "block" : "none";
+        document.getElementById("tab-" + t).classList.toggle("active", t === name);
+      });
+      if (history.replaceState) history.replaceState(null, "", "#" + name);
+    }
+
+    function togglePw() {
+      const input = document.getElementById("login-password");
+      const eye = document.querySelector(".login-eye");
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      if (eye) eye.innerText = show ? "🙈" : "👁️";
     }
 
     // =====================================================
@@ -911,6 +1095,91 @@
       } else {
         alert(result.error || "Could not delete.");
       }
+    }
+
+    // =====================================================
+    // =====================================================
+    //   NEW: ACCOUNTS (moved from the public accounts page)
+    // =====================================================
+    // =====================================================
+    const ACCOUNTS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeLXbchB9wtYR-zWQENn8pRl7fsibiYgK4cX_QAaNASmCa7xM8AJcBLY9jnVAspxQI/exec";
+    let accountsRaw = [];
+
+    // JSONP loader (avoids cross-site problems on GitHub Pages)
+    function fetchAccountsData() {
+      document.getElementById("acc-loading").style.display = "block";
+      document.getElementById("acc-loading").innerText = "Loading accounts data...";
+      document.getElementById("accountsTable").style.display = "none";
+
+      const old = document.getElementById("accounts-jsonp");
+      if (old) old.remove();
+
+      const script = document.createElement("script");
+      script.id = "accounts-jsonp";
+      script.src = ACCOUNTS_SCRIPT_URL + "?callback=handleAccountsResponse&t=" + Date.now();
+      script.onerror = function () {
+        document.getElementById("acc-loading").innerText = "Failed to load accounts. Please check the Accounts web app URL.";
+      };
+      document.body.appendChild(script);
+    }
+
+    function handleAccountsResponse(data) {
+      if (Array.isArray(data)) {
+        accountsRaw = data;
+        renderAccounts(accountsRaw);
+      } else {
+        document.getElementById("acc-loading").innerText = "Error loading data from sheet.";
+      }
+    }
+
+    function renderAccounts(data) {
+      const tbody = document.getElementById("accountsBody");
+      tbody.innerHTML = "";
+
+      let totalSales = 0, totalCost = 0, totalMargin = 0, totalItems = 0;
+      const parseNum = str => parseFloat(String(str || "0").replace(/[^0-9.-]+/g, "")) || 0;
+
+      data.forEach(row => {
+        const qty = parseNum(row.quantity) || 1;
+        const cost = parseNum(row.cost);
+        const price = parseNum(row.sellingPrice);
+        const margin = parseNum(row.grossMargin) || (price - cost);
+
+        totalSales += price;
+        totalCost += cost;
+        totalMargin += margin;
+        totalItems += qty;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${mcEsc(row.quantity || 1)}</td>
+          <td><strong>${mcEsc(row.name)}</strong></td>
+          <td>₹${cost.toLocaleString("en-IN")}</td>
+          <td>₹${price.toLocaleString("en-IN")}</td>
+          <td><span class="badge-margin">₹${margin.toLocaleString("en-IN")}</span></td>
+          <td>${mcEsc(row.customer)}</td>
+          <td>${mcEsc(row.date)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("stat-sales").innerText = "₹" + totalSales.toLocaleString("en-IN");
+      document.getElementById("stat-cost").innerText = "₹" + totalCost.toLocaleString("en-IN");
+      document.getElementById("stat-margin").innerText = "₹" + totalMargin.toLocaleString("en-IN");
+      document.getElementById("stat-items").innerText = totalItems;
+
+      document.getElementById("acc-loading").style.display = "none";
+      document.getElementById("accountsTable").style.display = "table";
+    }
+
+    function filterAccounts() {
+      const input = document.getElementById("accSearch").value.toLowerCase();
+      const filtered = accountsRaw.filter(item =>
+        (item.name && item.name.toLowerCase().includes(input)) ||
+        (item.customer && item.customer.toLowerCase().includes(input)) ||
+        (item.date && item.date.toLowerCase().includes(input))
+      );
+      renderAccounts(filtered);
     }
   </script>
 </body>
