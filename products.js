@@ -6,8 +6,8 @@
    ===================================================== */
 
 // The Apps Script web app that holds the "Products" sheet
-// (same deployment as the Accounts script).
-var MC_API_URL = "https://script.google.com/macros/s/AKfycbxeLXbchB9wtYR-zWQENn8pRl7fsibiYgK4cX_QAaNASmCa7xM8AJcBLY9jnVAspxQI/exec";
+// (the "Product 2.0" deployment of the Mandir Company Website script).
+var MC_API_URL = "https://script.google.com/macros/s/AKfycbx-mBcVy3iIOBVktnOucjwsiPDP-zqQca_XoTEpU1wJvHc9q3rwMpGEzSw45vGdUnql5A/exec";
 
 var MC_CACHE_KEY = "mc_products_cache_v1";
 
