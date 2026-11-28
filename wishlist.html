@@ -445,34 +445,31 @@
   <p>Worldwide Shipping • Gifting • Weddings • Bulk Orders</p>
 </footer>
 
-<!-- SCRIPT & DATA -->
-<script>
-const products = {
-  8: { name: "Elephant Akhand Diya", price: "₹850", desc: "Pure German silver elephant akhand diya with antique finish.", img: "images/elephant_akhand_diya.jpeg" },
-  17: { name: "Radha Krishna Tilak Set", price: "₹850", desc: "Peacock feather flute tilak stick with roli chawal chopra.", img: "images/radhakrishna_roli_chawal_set.jpeg" },
-  22: { name: "Agate & Marble Ganesha Stand", price: "₹350", desc: "Ganesha figurines on agate stone and marble base.", img: "images/ganesha_marble_agate.jpeg" },
-  24: { name: "Buddha Diya Base", price: "₹599", desc: "Polyresin Buddha with marble diya base.", img: "images/buddha.jpeg" },
-  35: { name: "Evil Eye Roli Chawal", price: "₹250 each", desc: "Evil eye themed Roli Chawal container set for traditional rituals.", img: "images/evileye.rolichawal" },
-  36: { name: "Hand Fan", price: "₹250", desc: "Decorative traditional hand fan (Pankha) for deity service.", img: "images/fan" },
-  38: { name: "Om Shubh Labh", price: "₹699", desc: "Auspicious Om and Shubh Labh door hanging / altar decor.", img: "images/omshubhlabh" },
-  39: { name: "Pink Toran", price: "₹3,500", desc: "Handmade pink entrance toran for a welcoming, blessed vibe.", img: "images/pinktoran" },
-  40: { name: "Elegant Lotus Toran", price: "₹2,550", desc: "Exquisitely crafted lotus-themed door hanging.", img: "images/elegant.lotus.toran" },
-  41: { name: "German Silver Thali Set", price: "₹2,500", desc: "Complete German silver pooja thali set.", img: "images/german.silver.thali.set" },
-  42: { name: "Temple Design Shubh Labh", price: "₹450", desc: "Traditional temple-inspired Shubh Labh wall hanging.", img: "images/temple.design.shubh.labh." },
-  43: { name: "Studded Torans", price: "₹2,550", desc: "Decorated door toran embellished with intricate stone work.", img: "images/studded.torans" }
-};
+<!-- NEW: shared product loader (replaces the old hard-coded products list) -->
+<script src="products.js"></script>
 
-function displayWishlist() {
+<script>
+// CHANGED: takes `final` so we don't show "empty" while products are still loading
+function displayWishlist(final) {
   const container = document.getElementById("wishlist-container");
   const emptyWrapper = document.getElementById("empty-wishlist-wrapper");
   const shareContainer = document.getElementById("share-container");
   const countElement = document.getElementById("wishlist-count");
 
   let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-  wishlist = wishlist.map(String).filter(id => products[id]);
-  localStorage.setItem("wishlist", JSON.stringify(wishlist));
+  wishlist = wishlist.map(String);
 
-  const count = wishlist.length;
+  // Only show items that still exist in the product list.
+  // (Nothing is deleted from the saved wishlist here, so items are never lost while loading.)
+  const visibleIds = wishlist.filter(id => products[id]);
+
+  const count = visibleIds.length;
+
+  if (count === 0 && !final && wishlist.length > 0) {
+    countElement.textContent = "Loading...";
+    return;
+  }
+
   countElement.textContent = count === 0 ? "0 items saved" : count === 1 ? "1 item saved" : `${count} items saved`;
 
   if (count === 0) {
@@ -486,25 +483,25 @@ function displayWishlist() {
   shareContainer.style.display = "flex";
   container.innerHTML = "";
 
-  wishlist.forEach(id => {
+  visibleIds.forEach(id => {
     const item = products[id];
     const card = document.createElement("div");
     card.className = "col-6 col-md-4 col-lg-3 wishlist-card-wrapper";
     card.id = `item-${id}`;
     card.innerHTML = `
       <div class="wishlist-card">
-        <a href="product.html?id=${id}" class="product-image-link" aria-label="View ${item.name}">
-          <img src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x300?text=Mandir+Company';">
+        <a href="product.html?id=${mcEsc(id)}" class="product-image-link" aria-label="View ${mcEsc(item.name)}">
+          <img src="${mcEsc(item.img)}" alt="${mcEsc(item.name)}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x300?text=Mandir+Company';">
           <span class="heart-badge" aria-hidden="true">♥</span>
         </a>
         <div class="product-info">
-          <h6>${item.name}</h6>
-          <div class="price">${item.price}</div>
+          <h6>${mcEsc(item.name)}</h6>
+          <div class="price">${mcEsc(item.price)}</div>
           <div class="card-actions">
-            <button type="button" class="btn btn-move-cart" onclick="moveToCart('${id}')">
+            <button type="button" class="btn btn-move-cart" onclick="moveToCart('${mcEsc(id)}')">
               Add to Cart 🛒
             </button>
-            <button type="button" class="btn btn-remove" onclick="removeFromWishlist('${id}')">
+            <button type="button" class="btn btn-remove" onclick="removeFromWishlist('${mcEsc(id)}')">
               Remove ♡
             </button>
           </div>
@@ -543,7 +540,7 @@ function removeFromWishlist(id, askConfirmation = true) {
   let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
   wishlist = wishlist.filter(item => String(item) !== String(id));
   localStorage.setItem("wishlist", JSON.stringify(wishlist));
-  displayWishlist();
+  displayWishlist(true);
 }
 
 async function shareWishlist() {
@@ -582,7 +579,9 @@ function showMessage(message) {
   setTimeout(() => toast.remove(), 2500);
 }
 
-document.addEventListener("DOMContentLoaded", displayWishlist);
+document.addEventListener("DOMContentLoaded", function () {
+  loadProducts(displayWishlist);
+});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
