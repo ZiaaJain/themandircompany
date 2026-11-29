@@ -185,6 +185,17 @@
       color: #6c5248;
       background-color: #fffdfb;
     }
+    .product-form .form-select {
+      border: 1px solid #e5d3cc;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #6c5248;
+      background-color: #fffdfb;
+    }
+    .product-form .form-select:focus {
+      border-color: #c4a092;
+      box-shadow: 0 0 0 3px rgba(196, 160, 146, 0.12);
+    }
     .product-form .form-control:focus {
       border-color: #c4a092;
       box-shadow: 0 0 0 3px rgba(196, 160, 146, 0.12);
@@ -330,6 +341,7 @@
   <div class="admin-tabs">
     <button class="admin-tab active" id="tab-orders" onclick="showTab('orders')">📦 Orders</button>
     <button class="admin-tab" id="tab-products" onclick="showTab('products')">🪔 Products</button>
+    <button class="admin-tab" id="tab-accounts" onclick="showTab('accounts')">💰 Accounts</button>
   </div>
 
   <!-- =====================================================
@@ -461,6 +473,13 @@
           <label class="form-label" for="p-note">Price note (optional)</label>
           <input type="text" id="p-note" class="form-control" placeholder="e.g. each">
         </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="p-category">Category *</label>
+          <select id="p-category" class="form-select" onchange="onCategoryChange()"></select>
+          <input type="text" id="p-category-other" class="form-control mt-2" style="display:none;"
+                 placeholder="Type the new category, e.g. Gift Hampers">
+          <div class="small mt-1" style="color:#a37d6f;">Customers can filter the Bestsellers page by category.</div>
+        </div>
         <div class="col-12">
           <label class="form-label" for="p-desc">Description</label>
           <textarea id="p-desc" class="form-control" rows="3" placeholder="A short description customers will see"></textarea>
@@ -521,6 +540,50 @@
     </div>
 
   </div><!-- /section-products -->
+
+
+  <!-- =====================================================
+       NEW: ACCOUNTS SECTION (moved here from the public accounts page)
+  ===================================================== -->
+  <div id="section-accounts" style="display:none;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold m-0">Accounts &amp; Sales 💰</h2>
+      <button class="btn btn-refresh px-4 py-2" onclick="fetchAccountsData()">🔄 Refresh</button>
+    </div>
+
+    <div class="acc-stats">
+      <div class="acc-card"><h6>Total Sales</h6><div class="acc-value" id="stat-sales">₹0</div></div>
+      <div class="acc-card"><h6>Total Cost</h6><div class="acc-value" id="stat-cost">₹0</div></div>
+      <div class="acc-card"><h6>Gross Margin</h6><div class="acc-value" id="stat-margin">₹0</div></div>
+      <div class="acc-card"><h6>Items Sold</h6><div class="acc-value" id="stat-items">0</div></div>
+    </div>
+
+    <div class="order-card">
+      <input type="text" id="accSearch" class="form-control acc-search" onkeyup="filterAccounts()" placeholder="Search customer, item, or date...">
+
+      <div id="acc-loading" class="text-center text-muted py-4" style="font-style:italic;">Loading accounts data...</div>
+
+      <div class="table-responsive">
+        <table id="accountsTable" class="table table-hover table-orders m-0" style="display:none;">
+          <thead>
+            <tr>
+              <th>Qty</th>
+              <th>Name (Item)</th>
+              <th>Cost</th>
+              <th>Selling Price</th>
+              <th>Gross Margin</th>
+              <th>Customer</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="accountsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /section-accounts -->
+
 </div>
   </div>
   <!-- FOOTER -->
@@ -859,6 +922,7 @@
       }
 
       adminProducts = result.products || [];
+      buildCategoryOptions(document.getElementById("p-category").value);
 
       if (adminProducts.length === 0) {
         body.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">No products yet. Add your first one above!</td></tr>`;
@@ -875,6 +939,7 @@
           <td>${mcEsc(mcFormatPrice(p.price, p.priceNote))}</td>
           <td>
             ${p.visible ? "" : '<span class="flag-badge hidden-flag">Hidden</span>'}
+            ${p.category ? '<span class="flag-badge">📁 ' + mcEsc(p.category) + '</span>' : '<span class="flag-badge hidden-flag">No category</span>'}
             ${p.bestseller ? '<span class="flag-badge">Bestsellers</span>' : ""}
             ${p.featured ? '<span class="flag-badge">Home highlights</span>' : ""}
           </td>
@@ -927,6 +992,45 @@
       }
     }
 
+    // ---------- categories ----------
+    const PRESET_CATEGORIES = ["Home Decor", "Guruji", "Candles", "Festivals", "Pooja Essentials"];
+
+    function allCategories() {
+      const list = PRESET_CATEGORIES.slice();
+      adminProducts.forEach(p => {
+        const c = (p.category || "").trim();
+        if (c && !list.some(x => x.toLowerCase() === c.toLowerCase())) list.push(c);
+      });
+      return list;
+    }
+
+    function buildCategoryOptions(selected) {
+      const sel = document.getElementById("p-category");
+      let html = '<option value="">— Select a category —</option>';
+      allCategories().forEach(c => {
+        html += '<option value="' + mcEsc(c) + '">' + mcEsc(c) + '</option>';
+      });
+      html += '<option value="__other__">➕ Add other…</option>';
+      sel.innerHTML = html;
+      sel.value = selected || "";
+      if (sel.value !== (selected || "")) sel.value = "";
+      onCategoryChange();
+    }
+
+    function onCategoryChange() {
+      const isOther = document.getElementById("p-category").value === "__other__";
+      document.getElementById("p-category-other").style.display = isOther ? "block" : "none";
+    }
+
+    // Reads the chosen category (or the new one typed in) — matches existing names ignoring capitals
+    function getChosenCategory() {
+      const sel = document.getElementById("p-category").value;
+      if (sel !== "__other__") return sel;
+      const typed = document.getElementById("p-category-other").value.trim();
+      const match = allCategories().find(c => c.toLowerCase() === typed.toLowerCase());
+      return match || typed;
+    }
+
     // ---------- form helpers ----------
     function resetForm() {
       document.getElementById("p-id").value = "";
@@ -935,6 +1039,8 @@
       document.getElementById("p-price").value = "";
       document.getElementById("p-note").value = "";
       document.getElementById("p-desc").value = "";
+      document.getElementById("p-category-other").value = "";
+      buildCategoryOptions("");
       document.getElementById("p-photo").value = "";
       document.getElementById("p-bestseller").checked = true;
       document.getElementById("p-featured").checked = false;
@@ -956,6 +1062,7 @@
       document.getElementById("p-price").value = p.price;
       document.getElementById("p-note").value = p.priceNote || "";
       document.getElementById("p-desc").value = p.desc || "";
+      buildCategoryOptions(p.category || "");
       document.getElementById("p-bestseller").checked = !!p.bestseller;
       document.getElementById("p-featured").checked = !!p.featured;
       document.getElementById("p-visible").checked = !!p.visible;
@@ -982,6 +1089,8 @@
       if (priceRaw === "" || isNaN(Number(priceRaw)) || Number(priceRaw) < 0) {
         setFormMsg("Please enter a valid price.", true); return;
       }
+      const category = getChosenCategory();
+      if (!category) { setFormMsg("Please choose a category (or pick “Add other…” and type one).", true); return; }
       if (!id && !pendingImageData) { setFormMsg("Please choose a photo.", true); return; }
 
       const btn = document.getElementById("save-btn");
@@ -997,6 +1106,7 @@
           price: Number(priceRaw),
           priceNote: document.getElementById("p-note").value.trim(),
           desc: document.getElementById("p-desc").value.trim(),
+          category: category,
           img: existingImg,
           bestseller: document.getElementById("p-bestseller").checked,
           featured: document.getElementById("p-featured").checked,
