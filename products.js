@@ -9,7 +9,12 @@
 // (the "Product 2.0" deployment of the Mandir Company Website script).
 var MC_API_URL = "https://script.google.com/macros/s/AKfycbx-mBcVy3iIOBVktnOucjwsiPDP-zqQca_XoTEpU1wJvHc9q3rwMpGEzSw45vGdUnql5A/exec";
 
+// Cloudflare Turnstile SITE key (public, safe to keep here).
+// Used by the shopper bot check (botcheck.js) and the admin login.
+var MC_TURNSTILE_SITE_KEY = "0x4AAAAAAGYjllV5bb2zhyj7";
+
 var MC_CACHE_KEY = "mc_products_cache_v1";
+var MC_PASS_KEY = "mc_visitor_pass";
 
 // Safety net: only used if Google can't be reached AND nothing is cached.
 var MC_DEFAULT_PRODUCTS = [
@@ -88,6 +93,16 @@ function loadProducts(onReady) {
     if (done) return;
     done = true;
     clearTimeout(timer);
+
+    // The server wants the shopper to pass the bot check first
+    if (data && !Array.isArray(data) && data.error === "verify") {
+      try { localStorage.removeItem(MC_PASS_KEY); } catch (e) {}
+      if (window.mcNeedVerify && window.mcNeedVerify() === true) {
+        return;   // the check is showing; the page reloads by itself once it is passed
+      }
+      data = null;   // no bot check available on this page: carry on with what we have
+    }
+
     if (Array.isArray(data) && data.every(function (p) { return p && p.id !== undefined; })) {
       try { localStorage.setItem(MC_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
       mcApply(data);
@@ -101,7 +116,13 @@ function loadProducts(onReady) {
   timer = setTimeout(function () { finish(null); }, 8000);
 
   var s = document.createElement("script");
-  s.src = MC_API_URL + "?action=products&callback=mcProductsCallback&t=" + Date.now();
+  var pass = "";
+  try {
+    var saved = JSON.parse(localStorage.getItem(MC_PASS_KEY));
+    if (saved && saved.pass) pass = saved.pass;
+  } catch (e) {}
+  s.src = MC_API_URL + "?action=products&callback=mcProductsCallback&pass=" +
+          encodeURIComponent(pass) + "&t=" + Date.now();
   s.onerror = function () { finish(null); };
   document.head.appendChild(s);
 }
