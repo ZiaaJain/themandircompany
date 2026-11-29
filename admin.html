@@ -341,7 +341,6 @@
   <div class="admin-tabs">
     <button class="admin-tab active" id="tab-orders" onclick="showTab('orders')">📦 Orders</button>
     <button class="admin-tab" id="tab-products" onclick="showTab('products')">🪔 Products</button>
-    <button class="admin-tab" id="tab-accounts" onclick="showTab('accounts')">💰 Accounts</button>
   </div>
 
   <!-- =====================================================
@@ -540,50 +539,6 @@
     </div>
 
   </div><!-- /section-products -->
-
-
-  <!-- =====================================================
-       NEW: ACCOUNTS SECTION (moved here from the public accounts page)
-  ===================================================== -->
-  <div id="section-accounts" style="display:none;">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2 class="fw-bold m-0">Accounts &amp; Sales 💰</h2>
-      <button class="btn btn-refresh px-4 py-2" onclick="fetchAccountsData()">🔄 Refresh</button>
-    </div>
-
-    <div class="acc-stats">
-      <div class="acc-card"><h6>Total Sales</h6><div class="acc-value" id="stat-sales">₹0</div></div>
-      <div class="acc-card"><h6>Total Cost</h6><div class="acc-value" id="stat-cost">₹0</div></div>
-      <div class="acc-card"><h6>Gross Margin</h6><div class="acc-value" id="stat-margin">₹0</div></div>
-      <div class="acc-card"><h6>Items Sold</h6><div class="acc-value" id="stat-items">0</div></div>
-    </div>
-
-    <div class="order-card">
-      <input type="text" id="accSearch" class="form-control acc-search" onkeyup="filterAccounts()" placeholder="Search customer, item, or date...">
-
-      <div id="acc-loading" class="text-center text-muted py-4" style="font-style:italic;">Loading accounts data...</div>
-
-      <div class="table-responsive">
-        <table id="accountsTable" class="table table-hover table-orders m-0" style="display:none;">
-          <thead>
-            <tr>
-              <th>Qty</th>
-              <th>Name (Item)</th>
-              <th>Cost</th>
-              <th>Selling Price</th>
-              <th>Gross Margin</th>
-              <th>Customer</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody id="accountsBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-  </div><!-- /section-accounts -->
-
 </div>
   </div>
   <!-- FOOTER -->
