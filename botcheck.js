@@ -17,7 +17,8 @@
 
   function enabled() {
     return typeof MC_TURNSTILE_SITE_KEY !== "undefined" &&
-           MC_TURNSTILE_SITE_KEY && MC_TURNSTILE_SITE_KEY.indexOf("PASTE_") !== 0;
+           MC_TURNSTILE_SITE_KEY && MC_TURNSTILE_SITE_KEY.indexOf("PASTE_") !== 0 &&
+           typeof MC_API_URL !== "undefined" && MC_API_URL;
   }
 
   function hasValidPass() {
@@ -27,23 +28,51 @@
     } catch (e) { return false; }
   }
 
-  var started = false, overlay = null, hideStyle = null, widgetId = null, msgEl = null;
+  var started = false;
+  var verifying = false;
+  var overlay = null;
+  var hideStyle = null;
+  var widgetId = null;
+  var msgEl = null;
+
+  function hidePage() {
+    if (!hideStyle) {
+      hideStyle = document.createElement("style");
+      hideStyle.id = "mc-hide-style";
+      hideStyle.textContent = "body{visibility:hidden !important}";
+      document.head.appendChild(hideStyle);
+    }
+  }
+
+  function showPage() {
+    if (hideStyle && hideStyle.parentNode) {
+      hideStyle.parentNode.removeChild(hideStyle);
+    }
+    hideStyle = null;
+    if (overlay && overlay.parentNode) {
+      overlay.parentNode.removeChild(overlay);
+    }
+    overlay = null;
+    started = false;
+    verifying = false;
+  }
 
   function start() {
-    if (started || !enabled()) return;
+    if (started || !enabled()) {
+      showPage();
+      return;
+    }
     started = true;
-
-    // keep the page hidden until the check is passed
-    hideStyle = document.createElement("style");
-    hideStyle.textContent = "body{visibility:hidden !important}";
-    document.head.appendChild(hideStyle);
+    hidePage();
 
     if (document.body) buildOverlay();
     else document.addEventListener("DOMContentLoaded", buildOverlay);
   }
 
   function buildOverlay() {
+    if (overlay) return;
     overlay = document.createElement("div");
+    overlay.id = "mc-botcheck-overlay";
     overlay.setAttribute("style",
       "visibility:visible;position:fixed;inset:0;z-index:99999;background:#fff6ea;" +
       "display:flex;align-items:center;justify-content:center;padding:20px;" +
@@ -63,24 +92,44 @@
     msgEl = document.getElementById("mc-ts-msg");
 
     window.mcTurnstileReady = function () {
+      if (!window.turnstile || !document.getElementById("mc-ts-box")) return;
+      if (widgetId !== null) {
+        try { turnstile.remove(widgetId); } catch (e) {}
+        widgetId = null;
+      }
       widgetId = turnstile.render("#mc-ts-box", {
         sitekey: MC_TURNSTILE_SITE_KEY,
         callback: verify,
-        "error-callback": function () { offerSkip("The check could not load. You can refresh, or continue."); },
-        "expired-callback": function () { say("The check expired. Please tick it again."); }
+        "error-callback": function () {
+          verifying = false;
+          offerSkip("The check could not load. You can refresh, or continue.");
+        },
+        "expired-callback": function () {
+          verifying = false;
+          say("The check expired. Please tick it again.");
+        }
       });
     };
-    var s = document.createElement("script");
-    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mcTurnstileReady";
-    s.async = true;
-    s.onerror = function () { offerSkip("The check could not load. Please check your connection, or continue."); };
-    document.head.appendChild(s);
+
+    if (!document.getElementById("mc-turnstile-script")) {
+      var s = document.createElement("script");
+      s.id = "mc-turnstile-script";
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mcTurnstileReady";
+      s.async = true;
+      s.onerror = function () {
+        verifying = false;
+        offerSkip("The check could not load. Please check your connection, or continue.");
+      };
+      document.head.appendChild(s);
+    } else if (window.turnstile) {
+      window.mcTurnstileReady();
+    }
   }
 
-  function say(text) { if (msgEl) msgEl.textContent = text; }
+  function say(text) {
+    if (msgEl) msgEl.textContent = text;
+  }
 
-  // The check itself could not load (ad blocker, offline, wrong key...):
-  // let the shopper carry on with the basic site instead of being stuck.
   function offerSkip(text) {
     say(text);
     if (!msgEl || document.getElementById("mc-skip-btn")) return;
@@ -93,46 +142,89 @@
       "border-radius:8px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer;");
     btn.onclick = function () {
       try { sessionStorage.setItem(SKIP_KEY, "1"); } catch (e) {}
-      location.reload();
+      showPage();
     };
     msgEl.parentNode.appendChild(btn);
   }
 
-  // Ask our server to confirm the check, and get a pass
   function verify(token) {
+    if (verifying || !token) return;
+    verifying = true;
     say("Verifying...");
-    var cb = "mcVisitorCb" + Date.now();
+
+    var cb = "mcVisitorCb" + Date.now() + "_" + Math.floor(Math.random() * 1000);
     var tag = document.createElement("script");
-    window[cb] = function (r) {
+    var finished = false;
+
+    var timer = setTimeout(function () {
+      if (finished) return;
+      finished = true;
+      verifying = false;
+      cleanup();
+      offerSkip("Could not reach the server. You can try again or continue.");
+      if (window.turnstile && widgetId !== null) {
+        try { turnstile.reset(widgetId); } catch (e) {}
+      }
+    }, 10000);
+
+    function cleanup() {
+      clearTimeout(timer);
       try { delete window[cb]; } catch (e) { window[cb] = undefined; }
-      tag.remove();
+      if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+    }
+
+    window[cb] = function (r) {
+      if (finished) return;
+      finished = true;
+      cleanup();
+
       if (r && r.ok && r.pass) {
         try {
-          localStorage.setItem(PASS_KEY, JSON.stringify({ pass: r.pass, exp: Date.now() + PASS_HOURS * 3600 * 1000 }));
+          localStorage.setItem(PASS_KEY, JSON.stringify({
+            pass: r.pass,
+            exp: Date.now() + PASS_HOURS * 3600 * 1000
+          }));
         } catch (e) {}
-        location.reload();   // reload so the page loads with the pass
+        say("Verified!");
+        showPage();
+        if (typeof window.mcOnVisitorVerified === "function") {
+          try { window.mcOnVisitorVerified(r.pass); } catch (e) {}
+        }
       } else {
+        verifying = false;
         say((r && r.error) || "Check failed. Please try again.");
-        if (window.turnstile && widgetId !== null) turnstile.reset(widgetId);
+        if (window.turnstile && widgetId !== null) {
+          try { turnstile.reset(widgetId); } catch (e) {}
+        }
       }
     };
-    tag.src = MC_API_URL + "?action=visitor&cf=" + encodeURIComponent(token) + "&callback=" + cb;
+
+    var sep = MC_API_URL.indexOf("?") === -1 ? "?" : "&";
+    tag.src = MC_API_URL + sep + "action=visitor&cf=" + encodeURIComponent(token) + "&callback=" + encodeURIComponent(cb);
     tag.onerror = function () {
-      say("Could not reach the server. Please try again.");
-      if (window.turnstile && widgetId !== null) turnstile.reset(widgetId);
+      if (finished) return;
+      finished = true;
+      cleanup();
+      verifying = false;
+      offerSkip("Could not reach the server. You can try again or continue.");
+      if (window.turnstile && widgetId !== null) {
+        try { turnstile.reset(widgetId); } catch (e) {}
+      }
     };
     document.head.appendChild(tag);
   }
 
-  // Called by products.js when the server says the pass is missing / expired.
-  // Returns true if the check is now showing.
   window.mcNeedVerify = function () {
     try { localStorage.removeItem(PASS_KEY); } catch (e) {}
-    if (!enabled() || skipped()) return false;
+    if (!enabled() || skipped()) {
+      showPage();
+      return false;
+    }
     start();
     return true;
   };
 
-  // First visit (or pass run out): show the check straight away
-  if (enabled() && !hasValidPass() && !skipped()) start();
+  if (enabled() && !hasValidPass() && !skipped()) {
+    start();
+  }
 })();
